@@ -245,3 +245,8 @@ quem vem da 0.3 ou 0.4 tem tudo enviado de novo na primeira execução, e as pas
 As versões 0.1 e 0.2 ficavam em `~/tick-bkp` e não são convertidas: instale com o instalador,
 cadastre de novo as conexões e as tarefas e, depois, apague `~/tick-bkp` e a linha antiga
 do TICK-BKP no seu crontab (`crontab -e`).
+
+## Licença
+
+TICK-BKP é software livre, distribuído sob a licença GNU GPL versão 3 (GPL-3.0). O texto completo está no
+arquivo `LICENSE`.
