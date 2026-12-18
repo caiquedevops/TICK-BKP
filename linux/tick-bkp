@@ -1,0 +1,38 @@
+#!/bin/sh
+# TICK-BKP - executável de entrada (Linux)
+# Usa o Python do ambiente virtual (.venv) criado pelo install.sh.
+# 0.9: a ferramenta roda sempre como root. Quem está no grupo tick-bkp (criado pelo install.sh) é elevado aqui pelo sudo,
+# sem senha (regra /etc/sudoers.d/tick-bkp, instalada pelo install.sh, só para este arquivo).
+# PATH fixo antes de qualquer comando: como root (pelo sudo, grupo ou cron), nem readlink/id/sudo aqui nem os
+# programas do banco (mariadb-dump, pg_dump) podem vir de uma pasta de quem chamou (o sudo sem secure_path
+# mantém o PATH do usuário).
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+export PATH
+SELF="$(readlink -f "$0")"
+ROOT="$(cd "$(dirname "$SELF")/.." && pwd)"
+PY="$ROOT/.venv/bin/python"
+GROUP=tick-bkp
+if [ ! -x "$PY" ]; then
+    echo "Ambiente não instalado. Execute: sudo sh $ROOT/install.sh" >&2
+    exit 2
+fi
+case "${1:-}" in
+    --versao|--version|-v) exec "$PY" -I "$ROOT/linux/main.py" "$@" ;;
+esac
+if [ "$(id -u)" -ne 0 ]; then
+    case " $(id -Gn 2>/dev/null) " in
+        *" $GROUP "*)
+            if command -v sudo >/dev/null 2>&1; then
+                # -n: nunca pede senha (se a regra do sudo não estiver instalada, explica abaixo).
+                exec sudo -n -- "$SELF" "$@"
+            fi
+            echo "O sudo não está instalado. Peça ao administrador: apt install sudo (e reinstale o TICK-BKP)." >&2
+            exit 1 ;;
+    esac
+    echo "Sem permissão para usar o TICK-BKP. Use: sudo tick-bkp" >&2
+    echo "ou peça ao administrador para incluir você no grupo $GROUP: sudo usermod -aG $GROUP <usuário>" >&2
+    echo "(depois saia e entre de novo)." >&2
+    exit 1
+fi
+# -I: modo isolado (ignora a pasta atual e PYTHONPATH), ver src/linux/main.py
+exec "$PY" -I "$ROOT/linux/main.py" "$@"

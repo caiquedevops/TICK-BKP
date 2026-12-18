@@ -1,0 +1,12 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Pacotes gerados
+*.tar.gz
+
+# Sistema
+.DS_Store
+Thumbs.db
